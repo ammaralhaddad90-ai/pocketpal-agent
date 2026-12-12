@@ -32,16 +32,16 @@ jobs:
       - run: yarn install --frozen-lockfile
       - name: Apply repository Prettier and ESLint fixes to agent files
         run: |
-          yarn eslint \
-            src/screens/SettingsScreen/AgentAutonomyCard.tsx \
-            src/services/agent/AgentPolicy.ts \
-            src/services/agent/AgentRunner.types.ts \
-            src/services/agent/__tests__/AgentPolicy.test.ts \
-            src/services/agent/__tests__/AgentRunner.test.ts \
-            src/services/security/SecurityToolCatalog.ts \
-            src/services/security/__tests__/SecurityToolCatalog.test.ts \
-            src/services/talents/SecurityToolCatalogEngine.ts \
-            src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts \
+          yarn eslint \\
+            src/screens/SettingsScreen/AgentAutonomyCard.tsx \\
+            src/services/agent/AgentPolicy.ts \\
+            src/services/agent/AgentRunner.types.ts \\
+            src/services/agent/__tests__/AgentPolicy.test.ts \\
+            src/services/agent/__tests__/AgentRunner.test.ts \\
+            src/services/security/SecurityToolCatalog.ts \\
+            src/services/security/__tests__/SecurityToolCatalog.test.ts \\
+            src/services/talents/SecurityToolCatalogEngine.ts \\
+            src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts \\
             --fix
       - name: Commit formatting fixes
         run: |
@@ -52,5 +52,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/screens/SettingsScreen/AgentAutonomyCard.tsx src/services/agent src/services/security src/services/talents
-          git commit -m "style: apply lint fixes to agent changes"
+          git commit -m "chore: apply lint fixes to agent changes"
           git push
