@@ -1,0 +1,70 @@
+name: Security audit
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-security:
+    name: Repository security scanners
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create reports directory
+        run: mkdir -p security-reports
+
+      - name: Gitleaks — secret detection
+        continue-on-error: true
+        run: |
+          docker run --rm \
+            -v "$PWD:/repo" -w /repo \
+            zricethezav/gitleaks:latest \
+            git --redact --report-format json \
+            --report-path /repo/security-reports/gitleaks.json /repo
+
+      - name: Trivy — dependency, misconfiguration and secret scan
+        continue-on-error: true
+        run: |
+          docker run --rm \
+            -v "$PWD:/repo" -w /repo \
+            aquasec/trivy:latest \
+            fs --scanners vuln,misconfig,secret \
+            --format json --output /repo/security-reports/trivy.json /repo
+
+      - name: OSV-Scanner — dependency advisories
+        continue-on-error: true
+        run: |
+          docker run --rm \
+            -v "$PWD:/repo" -w /repo \
+            ghcr.io/google/osv-scanner:latest \
+            scan source -r /repo --format json \
+            > security-reports/osv-scanner.json
+
+      - name: Semgrep — static source analysis
+        continue-on-error: true
+        run: |
+          docker run --rm \
+            -v "$PWD:/repo" -w /repo \
+            semgrep/semgrep:latest \
+            semgrep scan --config auto --json \
+            --output /repo/security-reports/semgrep.json /repo
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocketpal-security-reports
+          path: security-reports/
+          if-no-files-found: warn
+          retention-days: 14
