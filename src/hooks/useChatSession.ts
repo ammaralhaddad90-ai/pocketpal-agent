@@ -5,6 +5,7 @@ import {toJS} from 'mobx';
 import type {JinjaFormattedChatResult} from 'llama.rn';
 
 import {randId} from '../utils';
+import {getAgentAutonomy} from '../services/agent/AgentPreferences';
 import {L10nContext} from '../utils';
 import {
   chatSessionStore,
@@ -896,7 +897,7 @@ export const useChatSession = (
         messageId: messageInfo.id,
         signal: lease.signal,
         actionPolicy: {
-          autonomy: 'high',
+          autonomy: await getAgentAutonomy(),
           classifyTalent: name => {
             switch (name) {
               case 'web_search':
