@@ -902,6 +902,7 @@ export const useChatSession = (
               case 'web_search':
                 return 'search';
               case 'read_url':
+              case 'security_tool_catalog':
                 return 'read';
               case 'render_html':
                 return 'draft';
