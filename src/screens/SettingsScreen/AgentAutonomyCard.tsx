@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, View} from 'react-native';
-import {Button, Card, SegmentedButtons, Text} from 'react-native-paper';
+import {Card, SegmentedButtons, Text} from 'react-native-paper';
 
 import {getAgentAutonomy, setAgentAutonomy} from '../../services/agent/AgentPreferences';
 import type {AgentAutonomy} from '../../services/agent/AgentPolicy';
