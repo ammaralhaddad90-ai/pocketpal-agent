@@ -895,6 +895,25 @@ export const useChatSession = (
         triggerMarkers,
         messageId: messageInfo.id,
         signal: lease.signal,
+        actionPolicy: {
+          autonomy: 'high',
+          classifyTalent: name => {
+            switch (name) {
+              case 'web_search':
+                return 'search';
+              case 'read_url':
+                return 'read';
+              case 'render_html':
+                return 'draft';
+              case 'calculate':
+              case 'datetime':
+                return 'sandbox_execute';
+              default:
+                // New or unreviewed talents are not silently trusted.
+                return 'external_write';
+            }
+          },
+        },
       });
 
       // The chunk-cycle would otherwise run entirely via microtask
