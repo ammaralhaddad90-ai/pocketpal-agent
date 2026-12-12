@@ -14,6 +14,7 @@ import type {
   TokenDelta,
 } from './AgentRunner.types';
 import type {TalentResult} from '../talents/types';
+import {evaluateAgentAction} from './AgentPolicy';
 
 export const DEFAULT_MAX_TURNS = 5;
 
@@ -140,6 +141,7 @@ async function executeOne(
   allowedTalentNames: string[],
   talentLookup: (name: string) => ReturnType<AgentRunOptions['talentLookup']>,
   signal?: AbortSignal,
+  actionPolicy?: AgentRunOptions['actionPolicy'],
 ): Promise<AgentToolOutcome> {
   const fnName = call.function?.name ?? '';
   const callId = call.id;
@@ -178,6 +180,23 @@ async function executeOne(
       errorMessage: summary,
     };
     return {callId, toolName: fnName, result, responseContent: summary};
+  }
+
+  if (actionPolicy) {
+    const decision = evaluateAgentAction({
+      kind: actionPolicy.classifyTalent(fnName, parsedArgs),
+      autonomy: actionPolicy.autonomy,
+      target: fnName,
+    });
+    if (!decision.allowed || decision.requiresApproval) {
+      const summary = `Approval required for ${fnName}: ${decision.reason}`;
+      const result: TalentResult = {
+        type: 'error',
+        summary,
+        errorMessage: 'approval_required',
+      };
+      return {callId, toolName: fnName, result, responseContent: summary};
+    }
   }
 
   try {
@@ -492,6 +511,7 @@ export async function* runAgent(
             allowedTalentNames,
             talentLookup,
             toolSignal,
+            options.actionPolicy,
           );
           next += 1;
           running += 1;
