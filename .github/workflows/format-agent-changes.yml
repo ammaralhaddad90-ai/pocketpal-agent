@@ -1,0 +1,56 @@
+name: Format agent changes
+
+on:
+  push:
+    branches:
+      - feature/agentic-foundation
+    paths:
+      - '.github/workflows/format-agent-changes.yml'
+      - 'src/screens/SettingsScreen/AgentAutonomyCard.tsx'
+      - 'src/services/agent/AgentPolicy.ts'
+      - 'src/services/agent/AgentRunner.types.ts'
+      - 'src/services/agent/__tests__/AgentPolicy.test.ts'
+      - 'src/services/agent/__tests__/AgentRunner.test.ts'
+      - 'src/services/security/SecurityToolCatalog.ts'
+      - 'src/services/security/__tests__/SecurityToolCatalog.test.ts'
+      - 'src/services/talents/SecurityToolCatalogEngine.ts'
+      - 'src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts'
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: Apply repository Prettier and ESLint fixes to agent files
+        run: |
+          yarn eslint \
+            src/screens/SettingsScreen/AgentAutonomyCard.tsx \
+            src/services/agent/AgentPolicy.ts \
+            src/services/agent/AgentRunner.types.ts \
+            src/services/agent/__tests__/AgentPolicy.test.ts \
+            src/services/agent/__tests__/AgentRunner.test.ts \
+            src/services/security/SecurityToolCatalog.ts \
+            src/services/security/__tests__/SecurityToolCatalog.test.ts \
+            src/services/talents/SecurityToolCatalogEngine.ts \
+            src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts \
+            --fix
+      - name: Commit formatting fixes
+        run: |
+          if git diff --quiet; then
+            echo "No formatting changes needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/screens/SettingsScreen/AgentAutonomyCard.tsx src/services/agent src/services/security src/services/talents
+          git commit -m "style: apply lint fixes to agent changes"
+          git push
