@@ -31,7 +31,7 @@ jobs:
           cache: yarn
       - run: yarn install --frozen-lockfile
       - name: Run Pocket AI Core unit tests
-        run: yarn jest src/services/pocketAiCore --runInBand
+        run: yarn jest src/services/pocketAiCore --runInBand --coverage=false
       - name: TypeScript validation
         run: yarn typecheck
       - name: Lint Pocket AI Core files
