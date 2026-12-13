@@ -79,7 +79,14 @@ function formatApprovalArguments(args: Record<string, unknown>): string {
     }
     let rendered: string;
     try {
-      rendered = typeof value === 'string' ? value : JSON.stringify(value);
+      rendered =
+        typeof value === 'string'
+          ? value
+          : JSON.stringify(value, (nestedKey, nestedValue) =>
+              SENSITIVE_APPROVAL_KEY.test(nestedKey)
+                ? '[hidden]'
+                : nestedValue,
+            );
     } catch {
       rendered = '[unavailable]';
     }
@@ -88,29 +95,39 @@ function formatApprovalArguments(args: Record<string, unknown>): string {
   return entries.join('\n').slice(0, 700) || 'No arguments';
 }
 
+let pendingApproval: Promise<void> = Promise.resolve();
+
 function requestAgentActionApproval(
   name: string,
   args: Record<string, unknown>,
   reason: string,
 ): Promise<boolean> {
-  return new Promise(resolve => {
-    let settled = false;
-    const finish = (approved: boolean) => {
-      if (!settled) {
-        settled = true;
-        resolve(approved);
-      }
-    };
-    Alert.alert(
-      'Agent approval required',
-      `The agent wants to run: ${name}\n\n${reason}\n\nInputs:\n${formatApprovalArguments(args)}\n\nApprove this action once?`,
-      [
-        {text: 'Deny', style: 'cancel', onPress: () => finish(false)},
-        {text: 'Approve once', onPress: () => finish(true)},
-      ],
-      {cancelable: false, onDismiss: () => finish(false)},
-    );
-  });
+  const request = pendingApproval.then(
+    () =>
+      new Promise<boolean>(resolve => {
+        let settled = false;
+        const finish = (approved: boolean) => {
+          if (!settled) {
+            settled = true;
+            resolve(approved);
+          }
+        };
+        Alert.alert(
+          'Agent approval required',
+          `The agent wants to run: ${name}\n\n${reason}\n\nInputs:\n${formatApprovalArguments(args)}\n\nApprove this action once?`,
+          [
+            {text: 'Deny', style: 'cancel', onPress: () => finish(false)},
+            {text: 'Approve once', onPress: () => finish(true)},
+          ],
+          {cancelable: false, onDismiss: () => finish(false)},
+        );
+      }),
+  );
+  pendingApproval = request.then(
+    () => undefined,
+    () => undefined,
+  );
+  return request;
 }
 
 // Helper function to prepare completion parameters using OpenAI-compatible
