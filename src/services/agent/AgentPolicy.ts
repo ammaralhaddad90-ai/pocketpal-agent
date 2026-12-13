@@ -79,6 +79,14 @@ export function evaluateAgentAction(
     };
   }
 
+  if (request.autonomy === 'medium' && ['read', 'search'].includes(request.kind)) {
+    return {
+      allowed: true,
+      requiresApproval: false,
+      reason: 'Medium autonomy permits read-only research and search.',
+    };
+  }
+
   if (
     request.autonomy === 'medium' &&
     request.kind !== 'read' &&
