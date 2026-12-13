@@ -11,6 +11,8 @@ on:
       - 'src/screens/SettingsScreen/SettingsScreen.tsx'
       - 'src/services/agent/AgentPolicy.ts'
       - 'src/services/agent/AgentRunner.types.ts'
+      - 'src/services/agent/AgentRunner.ts'
+      - 'src/hooks/useChatSession.ts'
       - 'src/services/agent/__tests__/AgentPolicy.test.ts'
       - 'src/services/agent/__tests__/AgentRunner.test.ts'
       - 'src/services/security/SecurityToolCatalog.ts'
@@ -20,8 +22,10 @@ on:
       - 'src/services/security/__tests__/SecurityToolCatalog.test.ts'
       - 'src/services/talents/SecurityToolCatalogEngine.ts'
       - 'src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts'
+      - 'src/services/talents/__tests__/pact-cleanup.test.ts'
+      - 'src/services/talents/__tests__/pact-vocabulary-audit.test.ts'
 permissions:
-  contents: write
+  contents: read
 jobs:
   format:
     runs-on: ubuntu-latest
@@ -37,17 +41,9 @@ jobs:
       - run: yarn install --frozen-lockfile
       - name: Apply repository formatting and lint fixes
         run: |
-          FILES="src/screens/SettingsScreen/AgentAutonomyCard.tsx src/screens/SettingsScreen/DeviceOptimizationCard.tsx src/screens/SettingsScreen/SettingsScreen.tsx src/services/agent/AgentPolicy.ts src/services/agent/AgentRunner.types.ts src/services/agent/__tests__/AgentPolicy.test.ts src/services/agent/__tests__/AgentRunner.test.ts src/services/security/SecurityToolCatalog.ts src/services/security/CryptoScanScope.ts src/services/security/index.ts src/services/security/__tests__/SecurityToolCatalog.test.ts src/services/security/__tests__/CryptoScanScope.test.ts src/services/talents/SecurityToolCatalogEngine.ts src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts"
-          yarn prettier --write $FILES
-          yarn eslint $FILES --fix
-      - name: Commit formatting fixes
+          FILES="src/screens/SettingsScreen/AgentAutonomyCard.tsx src/screens/SettingsScreen/DeviceOptimizationCard.tsx src/screens/SettingsScreen/SettingsScreen.tsx src/services/agent/AgentPolicy.ts src/services/agent/AgentRunner.ts src/services/agent/AgentRunner.types.ts src/services/agent/__tests__/AgentPolicy.test.ts src/services/agent/__tests__/AgentRunner.test.ts src/hooks/useChatSession.ts src/services/talents/__tests__/pact-cleanup.test.ts src/services/talents/__tests__/pact-vocabulary-audit.test.ts src/services/security/SecurityToolCatalog.ts src/services/security/CryptoScanScope.ts src/services/security/index.ts src/services/security/__tests__/SecurityToolCatalog.test.ts src/services/security/__tests__/CryptoScanScope.test.ts src/services/talents/SecurityToolCatalogEngine.ts src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts"
+          yarn prettier --check $FILES
+          yarn eslint $FILES
+      - name: Validate formatting and lint
         run: |
-          if git diff --quiet; then
-            echo "No formatting changes needed."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/screens/SettingsScreen/AgentAutonomyCard.tsx src/screens/SettingsScreen/DeviceOptimizationCard.tsx src/screens/SettingsScreen/SettingsScreen.tsx src/services/agent src/services/security src/services/talents
-          git commit -m "chore: apply lint fixes to agent changes"
-          git push
+          echo "Formatting and lint checks passed; this workflow does not push commits."
