@@ -150,8 +150,8 @@ describe('PACT cleanup: deriveToolSchemas()', () => {
       'datetime',
       'read_url',
       'render_html',
-      'web_search',
       'security_tool_catalog',
+      'web_search',
     ]);
   });
 
