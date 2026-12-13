@@ -11,6 +11,9 @@ const CATEGORIES: SecurityToolCategory[] = [
   'mobile',
   'web-dast',
   'template-scanning',
+  'evm-contracts',
+  'evm-fuzzing',
+  'solana-programs',
 ];
 
 /** Read-only discovery talent; it never launches scanners or contacts targets. */
@@ -46,7 +49,7 @@ export class SecurityToolCatalogEngine implements TalentEngine {
 
     return {
       type: 'text',
-      summary: `Curated security tools for authorized assessment only. This catalog is informational; it does not run scans.\n\n${summary}`,
+      summary: `Curated security tools for authorized assessment only. This catalog is informational; it does not run scans. Heavy scanners require a separately managed Linux runner.\n\n${summary}`,
       links: tools.map(tool => tool.repository),
     };
   }
