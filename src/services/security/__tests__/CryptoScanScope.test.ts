@@ -35,7 +35,10 @@ describe('CryptoScanScope', () => {
         url: 'https://example.com/path',
         authorizationConfirmed: true,
       }),
-    ).toMatchObject({valid: true, normalizedTarget: {url: 'https://example.com'}});
+    ).toMatchObject({
+      valid: true,
+      normalizedTarget: {url: 'https://example.com'},
+    });
     expect(
       validateCryptoScanTarget({
         kind: 'web',

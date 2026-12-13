@@ -32,7 +32,16 @@ describe('SecurityToolCatalog', () => {
       getSecurityTools()
         .filter(tool => tool.execution === 'external-lab')
         .map(tool => tool.id),
-    ).toEqual(['mobsf', 'zap', 'nuclei', 'slither', 'echidna', 'medusa', 'foundry', 'trident']);
+    ).toEqual([
+      'mobsf',
+      'zap',
+      'nuclei',
+      'slither',
+      'echidna',
+      'medusa',
+      'foundry',
+      'trident',
+    ]);
   });
 
   it('filters by category and returns undefined for unknown tools', () => {
@@ -43,7 +52,9 @@ describe('SecurityToolCatalog', () => {
     expect(getSecurityTool('mobsf')?.license).toBe('GPL-3.0');
     expect(getSecurityTool('slither')?.license).toBe('AGPL-3.0');
     expect(getSecurityTool('trident')?.license).toBe('MIT');
-    expect(getSecurityTools('solana-programs').map(tool => tool.id)).toEqual(['trident']);
+    expect(getSecurityTools('solana-programs').map(tool => tool.id)).toEqual([
+      'trident',
+    ]);
     expect(getSecurityTool('not-a-tool')).toBeUndefined();
   });
 

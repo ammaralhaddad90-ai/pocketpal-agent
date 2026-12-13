@@ -54,7 +54,10 @@ export function validateCryptoScanTarget(
         };
       }
       if (!parsed.hostname) {
-        return {valid: false, reason: 'A fully qualified exact host is required.'};
+        return {
+          valid: false,
+          reason: 'A fully qualified exact host is required.',
+        };
       }
       return {
         valid: true,
@@ -70,7 +73,10 @@ export function validateCryptoScanTarget(
       return {valid: false, reason: 'A positive EVM chain ID is required.'};
     }
     if (!EVM_ADDRESS.test(target.address)) {
-      return {valid: false, reason: 'A valid 20-byte EVM contract address is required.'};
+      return {
+        valid: false,
+        reason: 'A valid 20-byte EVM contract address is required.',
+      };
     }
     return {
       valid: true,
@@ -79,7 +85,10 @@ export function validateCryptoScanTarget(
   }
 
   if (!SOLANA_ADDRESS.test(target.address)) {
-    return {valid: false, reason: 'A valid Solana program address is required.'};
+    return {
+      valid: false,
+      reason: 'A valid Solana program address is required.',
+    };
   }
   return {valid: true, normalizedTarget: target};
 }

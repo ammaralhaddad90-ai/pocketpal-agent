@@ -79,7 +79,10 @@ export function evaluateAgentAction(
     };
   }
 
-  if (request.autonomy === 'medium' && ['read', 'search'].includes(request.kind)) {
+  if (
+    request.autonomy === 'medium' &&
+    ['read', 'search'].includes(request.kind)
+  ) {
     return {
       allowed: true,
       requiresApproval: false,

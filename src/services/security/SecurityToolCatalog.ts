@@ -36,7 +36,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     license: 'MIT',
     description: 'Detects accidentally committed credentials and tokens.',
     execution: 'repository-ci',
-    safeDefault: 'Scan the current repository; never print secret values in logs.',
+    safeDefault:
+      'Scan the current repository; never print secret values in logs.',
   },
   {
     id: 'trivy',
@@ -44,7 +45,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'dependencies',
     repository: 'https://github.com/aquasecurity/trivy',
     license: 'Apache-2.0',
-    description: 'Finds dependency vulnerabilities, misconfigurations and exposed secrets.',
+    description:
+      'Finds dependency vulnerabilities, misconfigurations and exposed secrets.',
     execution: 'repository-ci',
     safeDefault: 'Filesystem and dependency scans; no remote target probing.',
   },
@@ -54,7 +56,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'dependencies',
     repository: 'https://github.com/google/osv-scanner',
     license: 'Apache-2.0',
-    description: 'Checks dependency manifests and lockfiles against OSV advisories.',
+    description:
+      'Checks dependency manifests and lockfiles against OSV advisories.',
     execution: 'repository-ci',
     safeDefault: 'Scan checked-in manifests and lockfiles.',
   },
@@ -74,7 +77,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'mobile',
     repository: 'https://github.com/MobSF/Mobile-Security-Framework-MobSF',
     license: 'GPL-3.0',
-    description: 'Static and dynamic security analysis for Android and iOS packages.',
+    description:
+      'Static and dynamic security analysis for Android and iOS packages.',
     execution: 'external-lab',
     safeDefault: 'Analyze APKs/ipas that you own or are authorized to assess.',
   },
@@ -86,7 +90,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     license: 'Apache-2.0',
     description: 'Web application proxy and vulnerability scanner.',
     execution: 'external-lab',
-    safeDefault: 'Passive scan or baseline scan against a local test instance first.',
+    safeDefault:
+      'Passive scan or baseline scan against a local test instance first.',
   },
   {
     id: 'nuclei',
@@ -94,9 +99,11 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'template-scanning',
     repository: 'https://github.com/projectdiscovery/nuclei',
     license: 'MIT',
-    description: 'Template-driven checks for known vulnerabilities and misconfigurations in websites, APIs and infrastructure.',
+    description:
+      'Template-driven checks for known vulnerabilities and misconfigurations in websites, APIs and infrastructure.',
     execution: 'external-lab',
-    safeDefault: 'Use reviewed, low-impact templates only against an explicitly authorized exact host.',
+    safeDefault:
+      'Use reviewed, low-impact templates only against an explicitly authorized exact host.',
   },
   {
     id: 'slither',
@@ -104,9 +111,11 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'evm-contracts',
     repository: 'https://github.com/crytic/slither',
     license: 'AGPL-3.0',
-    description: 'Mature Solidity and Vyper static analyzer with detectors for common smart-contract weaknesses.',
+    description:
+      'Mature Solidity and Vyper static analyzer with detectors for common smart-contract weaknesses.',
     execution: 'external-lab',
-    safeDefault: 'Analyze checked-out source and build artifacts offline; review AGPL obligations before redistribution.',
+    safeDefault:
+      'Analyze checked-out source and build artifacts offline; review AGPL obligations before redistribution.',
   },
   {
     id: 'echidna',
@@ -114,9 +123,11 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'evm-fuzzing',
     repository: 'https://github.com/crytic/echidna',
     license: 'AGPL-3.0',
-    description: 'Property-based smart-contract fuzzer for invariant and assertion testing on local test deployments.',
+    description:
+      'Property-based smart-contract fuzzer for invariant and assertion testing on local test deployments.',
     execution: 'external-lab',
-    safeDefault: 'Fuzz a local fork or test deployment only; never submit transactions to production networks.',
+    safeDefault:
+      'Fuzz a local fork or test deployment only; never submit transactions to production networks.',
   },
   {
     id: 'medusa',
@@ -124,9 +135,11 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'evm-fuzzing',
     repository: 'https://github.com/crytic/medusa',
     license: 'AGPL-3.0',
-    description: 'Parallel, coverage-guided mutational fuzzer for Solidity/EVM contracts.',
+    description:
+      'Parallel, coverage-guided mutational fuzzer for Solidity/EVM contracts.',
     execution: 'external-lab',
-    safeDefault: 'Run against local test deployments with bounded time and resource limits.',
+    safeDefault:
+      'Run against local test deployments with bounded time and resource limits.',
   },
   {
     id: 'foundry',
@@ -134,9 +147,11 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'evm-contracts',
     repository: 'https://github.com/foundry-rs/foundry',
     license: 'Apache-2.0',
-    description: 'Solidity build, unit-test, fuzz-test and invariant-test toolkit; complements analyzers rather than replacing them.',
+    description:
+      'Solidity build, unit-test, fuzz-test and invariant-test toolkit; complements analyzers rather than replacing them.',
     execution: 'external-lab',
-    safeDefault: 'Compile and test local source or a local fork; keep broadcast and signing disabled.',
+    safeDefault:
+      'Compile and test local source or a local fork; keep broadcast and signing disabled.',
   },
   {
     id: 'trident',
@@ -144,9 +159,11 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'solana-programs',
     repository: 'https://github.com/Ackee-Blockchain/trident',
     license: 'MIT',
-    description: 'Fuzzing framework for Solana programs, including Anchor-based programs.',
+    description:
+      'Fuzzing framework for Solana programs, including Anchor-based programs.',
     execution: 'external-lab',
-    safeDefault: 'Fuzz a local validator/test environment using disposable test keypairs only.',
+    safeDefault:
+      'Fuzz a local validator/test environment using disposable test keypairs only.',
   },
 ] as const;
 
