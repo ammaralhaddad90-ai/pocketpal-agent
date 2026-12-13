@@ -116,6 +116,9 @@ export interface AgentRunOptions {
   /** Optional execution gate. When supplied, every talent is classified before its handler runs. */
   actionPolicy?: {
     autonomy: AgentAutonomy;
-    classifyTalent: (name: string, args: Record<string, unknown>) => AgentActionKind;
+    classifyTalent: (
+      name: string,
+      args: Record<string, unknown>,
+    ) => AgentActionKind;
   };
 }

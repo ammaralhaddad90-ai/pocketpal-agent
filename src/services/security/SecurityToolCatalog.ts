@@ -33,7 +33,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     license: 'MIT',
     description: 'Detects accidentally committed credentials and tokens.',
     execution: 'repository-ci',
-    safeDefault: 'Scan the current repository; never print secret values in logs.',
+    safeDefault:
+      'Scan the current repository; never print secret values in logs.',
   },
   {
     id: 'trivy',
@@ -41,7 +42,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'dependencies',
     repository: 'https://github.com/aquasecurity/trivy',
     license: 'Apache-2.0',
-    description: 'Finds dependency vulnerabilities, misconfigurations and exposed secrets.',
+    description:
+      'Finds dependency vulnerabilities, misconfigurations and exposed secrets.',
     execution: 'repository-ci',
     safeDefault: 'Filesystem and dependency scans; no remote target probing.',
   },
@@ -51,7 +53,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'dependencies',
     repository: 'https://github.com/google/osv-scanner',
     license: 'Apache-2.0',
-    description: 'Checks dependency manifests and lockfiles against OSV advisories.',
+    description:
+      'Checks dependency manifests and lockfiles against OSV advisories.',
     execution: 'repository-ci',
     safeDefault: 'Scan checked-in manifests and lockfiles.',
   },
@@ -71,7 +74,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'mobile',
     repository: 'https://github.com/MobSF/Mobile-Security-Framework-MobSF',
     license: 'GPL-3.0',
-    description: 'Static and dynamic security analysis for Android and iOS packages.',
+    description:
+      'Static and dynamic security analysis for Android and iOS packages.',
     execution: 'external-lab',
     safeDefault: 'Analyze APKs/ipas that you own or are authorized to assess.',
   },
@@ -83,7 +87,8 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     license: 'Apache-2.0',
     description: 'Web application proxy and vulnerability scanner.',
     execution: 'external-lab',
-    safeDefault: 'Passive scan or baseline scan against a local test instance first.',
+    safeDefault:
+      'Passive scan or baseline scan against a local test instance first.',
   },
   {
     id: 'nuclei',
@@ -91,9 +96,11 @@ export const SECURITY_TOOL_CATALOG: readonly SecurityTool[] = [
     category: 'template-scanning',
     repository: 'https://github.com/projectdiscovery/nuclei',
     license: 'MIT',
-    description: 'Template-driven checks for known vulnerabilities and misconfigurations.',
+    description:
+      'Template-driven checks for known vulnerabilities and misconfigurations.',
     execution: 'external-lab',
-    safeDefault: 'Use approved, low-impact templates against explicitly authorized targets.',
+    safeDefault:
+      'Use approved, low-impact templates against explicitly authorized targets.',
   },
 ] as const;
 

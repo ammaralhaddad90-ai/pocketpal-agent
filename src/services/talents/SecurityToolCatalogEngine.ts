@@ -22,12 +22,15 @@ export class SecurityToolCatalogEngine implements TalentEngine {
     if (requested !== undefined && !CATEGORIES.includes(requested)) {
       return {
         type: 'error',
-        summary: 'Unknown security-tool category. Request the catalog without a category to see all options.',
+        summary:
+          'Unknown security-tool category. Request the catalog without a category to see all options.',
         errorMessage: 'invalid_category',
       };
     }
 
-    const tools = getSecurityTools(requested as SecurityToolCategory | undefined);
+    const tools = getSecurityTools(
+      requested as SecurityToolCategory | undefined,
+    );
     const summary = tools
       .map(tool =>
         [

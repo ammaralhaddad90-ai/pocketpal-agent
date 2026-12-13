@@ -66,7 +66,8 @@ export function evaluateAgentAction(
     return {
       allowed: true,
       requiresApproval: true,
-      reason: 'This action can affect an external account, another person, money, legal rights, credentials, or user data.',
+      reason:
+        'This action can affect an external account, another person, money, legal rights, credentials, or user data.',
     };
   }
 
@@ -78,11 +79,16 @@ export function evaluateAgentAction(
     };
   }
 
-  if (request.autonomy === 'medium' && request.kind !== 'read' && request.kind !== 'search') {
+  if (
+    request.autonomy === 'medium' &&
+    request.kind !== 'read' &&
+    request.kind !== 'search'
+  ) {
     return {
       allowed: true,
       requiresApproval: true,
-      reason: 'Medium autonomy requires approval before actions that change state.',
+      reason:
+        'Medium autonomy requires approval before actions that change state.',
     };
   }
 
@@ -90,7 +96,8 @@ export function evaluateAgentAction(
     return {
       allowed: true,
       requiresApproval: false,
-      reason: 'High autonomy permits research and reversible work inside the app or its sandbox.',
+      reason:
+        'High autonomy permits research and reversible work inside the app or its sandbox.',
     };
   }
 

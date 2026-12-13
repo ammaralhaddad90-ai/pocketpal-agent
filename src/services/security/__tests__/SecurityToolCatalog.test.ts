@@ -18,20 +18,30 @@ describe('SecurityToolCatalog', () => {
   });
 
   it('keeps repository scanners separate from external lab tools', () => {
-    expect(getSecurityTools().filter(tool => tool.execution === 'repository-ci').map(tool => tool.id))
-      .toEqual(['gitleaks', 'trivy', 'osv-scanner', 'semgrep']);
-    expect(getSecurityTools().filter(tool => tool.execution === 'external-lab').map(tool => tool.id))
-      .toEqual(['mobsf', 'zap', 'nuclei']);
+    expect(
+      getSecurityTools()
+        .filter(tool => tool.execution === 'repository-ci')
+        .map(tool => tool.id),
+    ).toEqual(['gitleaks', 'trivy', 'osv-scanner', 'semgrep']);
+    expect(
+      getSecurityTools()
+        .filter(tool => tool.execution === 'external-lab')
+        .map(tool => tool.id),
+    ).toEqual(['mobsf', 'zap', 'nuclei']);
   });
 
   it('filters by category and returns undefined for unknown tools', () => {
-    expect(getSecurityTools('dependencies').map(tool => tool.id))
-      .toEqual(['trivy', 'osv-scanner']);
+    expect(getSecurityTools('dependencies').map(tool => tool.id)).toEqual([
+      'trivy',
+      'osv-scanner',
+    ]);
     expect(getSecurityTool('mobsf')?.license).toBe('GPL-3.0');
     expect(getSecurityTool('not-a-tool')).toBeUndefined();
   });
 
   it('documents a safe default for every catalog entry', () => {
-    expect(SECURITY_TOOL_CATALOG.every(tool => tool.safeDefault.length > 0)).toBe(true);
+    expect(
+      SECURITY_TOOL_CATALOG.every(tool => tool.safeDefault.length > 0),
+    ).toBe(true);
   });
 });

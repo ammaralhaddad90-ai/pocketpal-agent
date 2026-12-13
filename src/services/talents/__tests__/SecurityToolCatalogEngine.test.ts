@@ -9,7 +9,9 @@ describe('SecurityToolCatalogEngine', () => {
       expect(result.summary).toContain('Gitleaks');
       expect(result.summary).toContain('MobSF');
       expect(result.summary).toContain('does not run scans');
-      expect(result.links).toContain('https://github.com/projectdiscovery/nuclei');
+      expect(result.links).toContain(
+        'https://github.com/projectdiscovery/nuclei',
+      );
     }
   });
 
@@ -24,7 +26,9 @@ describe('SecurityToolCatalogEngine', () => {
   });
 
   it('rejects unknown categories', async () => {
-    const result = await new SecurityToolCatalogEngine().execute({category: 'exploit'});
+    const result = await new SecurityToolCatalogEngine().execute({
+      category: 'exploit',
+    });
     expect(result.type).toBe('error');
   });
 

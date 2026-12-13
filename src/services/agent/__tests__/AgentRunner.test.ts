@@ -2642,25 +2642,56 @@ describe('runAgent', () => {
   it('enforces the configured action policy before executing a talent', async () => {
     const engine = makeScriptedEngine({
       scripts: [
-        {tokens: [], result: {text: '', content: '', tool_calls: [{
-          id: 'external-1', type: 'function',
-          function: {name: 'send_email', arguments: '{"to":"someone@example.com"}'},
-        }]}},
-        {tokens: [], result: {text: 'Approval is needed.', content: 'Approval is needed.'}},
+        {
+          tokens: [],
+          result: {
+            text: '',
+            content: '',
+            tool_calls: [
+              {
+                id: 'external-1',
+                type: 'function',
+                function: {
+                  name: 'send_email',
+                  arguments: '{"to":"someone@example.com"}',
+                },
+              },
+            ],
+          },
+        },
+        {
+          tokens: [],
+          result: {text: 'Approval is needed.', content: 'Approval is needed.'},
+        },
       ],
     });
-    const execute = jest.fn(async () => ({type: 'text', summary: 'sent'} as TalentResult));
+    const execute = jest.fn(
+      async () => ({type: 'text', summary: 'sent'}) as TalentResult,
+    );
     const talent: TalentEngine = {
       name: 'send_email',
       execute,
-      toToolDefinition: () => ({type: 'function', function: {name: 'send_email', description: 'send email', parameters: {}}}),
+      toToolDefinition: () => ({
+        type: 'function',
+        function: {
+          name: 'send_email',
+          description: 'send email',
+          parameters: {},
+        },
+      }),
     };
 
-    const events = await collect(runAgent({
-      engine, initialParams: baseParams, allowedTalentNames: ['send_email'],
-      talentLookup: () => talent, messageId: 'policy-msg', triggerMarkers: [],
-      actionPolicy: {autonomy: 'high', classifyTalent: () => 'send_message'},
-    }));
+    const events = await collect(
+      runAgent({
+        engine,
+        initialParams: baseParams,
+        allowedTalentNames: ['send_email'],
+        talentLookup: () => talent,
+        messageId: 'policy-msg',
+        triggerMarkers: [],
+        actionPolicy: {autonomy: 'high', classifyTalent: () => 'send_message'},
+      }),
+    );
 
     expect(execute).not.toHaveBeenCalled();
     const outcome = events.find(e => e.type === 'tool_call_finished');
@@ -2670,5 +2701,4 @@ describe('runAgent', () => {
       expect(outcome.outcome.result.summary).toContain('Approval required');
     }
   });
-
 });
