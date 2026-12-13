@@ -70,7 +70,8 @@ import {
   type AgentUiState,
   type TokenDelta,
 } from '../services/agent';
-const SENSITIVE_APPROVAL_KEY = /(api.?key|token|secret|password|authorization|credential|private.?key)/i;
+const SENSITIVE_APPROVAL_KEY =
+  /(api.?key|token|secret|password|authorization|credential|private.?key)/i;
 
 function formatApprovalArguments(args: Record<string, unknown>): string {
   const entries = Object.entries(args).map(([key, value]) => {
@@ -83,9 +84,7 @@ function formatApprovalArguments(args: Record<string, unknown>): string {
         typeof value === 'string'
           ? value
           : JSON.stringify(value, (nestedKey, nestedValue) =>
-              SENSITIVE_APPROVAL_KEY.test(nestedKey)
-                ? '[hidden]'
-                : nestedValue,
+              SENSITIVE_APPROVAL_KEY.test(nestedKey) ? '[hidden]' : nestedValue,
             );
     } catch {
       rendered = '[unavailable]';
