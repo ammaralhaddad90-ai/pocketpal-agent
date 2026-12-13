@@ -14,6 +14,9 @@ on:
       - 'src/services/agent/__tests__/AgentPolicy.test.ts'
       - 'src/services/agent/__tests__/AgentRunner.test.ts'
       - 'src/services/security/SecurityToolCatalog.ts'
+      - 'src/services/security/CryptoScanScope.ts'
+      - 'src/services/security/index.ts'
+      - 'src/services/security/__tests__/CryptoScanScope.test.ts'
       - 'src/services/security/__tests__/SecurityToolCatalog.test.ts'
       - 'src/services/talents/SecurityToolCatalogEngine.ts'
       - 'src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts'
@@ -34,7 +37,7 @@ jobs:
       - run: yarn install --frozen-lockfile
       - name: Apply repository formatting and lint fixes
         run: |
-          FILES="src/screens/SettingsScreen/AgentAutonomyCard.tsx src/screens/SettingsScreen/DeviceOptimizationCard.tsx src/screens/SettingsScreen/SettingsScreen.tsx src/services/agent/AgentPolicy.ts src/services/agent/AgentRunner.types.ts src/services/agent/__tests__/AgentPolicy.test.ts src/services/agent/__tests__/AgentRunner.test.ts src/services/security/SecurityToolCatalog.ts src/services/security/__tests__/SecurityToolCatalog.test.ts src/services/talents/SecurityToolCatalogEngine.ts src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts"
+          FILES="src/screens/SettingsScreen/AgentAutonomyCard.tsx src/screens/SettingsScreen/DeviceOptimizationCard.tsx src/screens/SettingsScreen/SettingsScreen.tsx src/services/agent/AgentPolicy.ts src/services/agent/AgentRunner.types.ts src/services/agent/__tests__/AgentPolicy.test.ts src/services/agent/__tests__/AgentRunner.test.ts src/services/security/SecurityToolCatalog.ts src/services/security/CryptoScanScope.ts src/services/security/index.ts src/services/security/__tests__/SecurityToolCatalog.test.ts src/services/security/__tests__/CryptoScanScope.test.ts src/services/talents/SecurityToolCatalogEngine.ts src/services/talents/__tests__/SecurityToolCatalogEngine.test.ts"
           yarn prettier --write $FILES
           yarn eslint $FILES --fix
       - name: Commit formatting fixes
