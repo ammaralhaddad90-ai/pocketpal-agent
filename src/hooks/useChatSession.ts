@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {AccessibilityInfo} from 'react-native';
+import {AccessibilityInfo, Alert} from 'react-native';
 
 import {toJS} from 'mobx';
 import type {JinjaFormattedChatResult} from 'llama.rn';
@@ -70,6 +70,49 @@ import {
   type AgentUiState,
   type TokenDelta,
 } from '../services/agent';
+const SENSITIVE_APPROVAL_KEY = /(api.?key|token|secret|password|authorization|credential|private.?key)/i;
+
+function formatApprovalArguments(args: Record<string, unknown>): string {
+  const entries = Object.entries(args).map(([key, value]) => {
+    if (SENSITIVE_APPROVAL_KEY.test(key)) {
+      return `${key}: [hidden]`;
+    }
+    let rendered: string;
+    try {
+      rendered = typeof value === 'string' ? value : JSON.stringify(value);
+    } catch {
+      rendered = '[unavailable]';
+    }
+    return `${key}: ${rendered ?? 'undefined'}`;
+  });
+  return entries.join('\n').slice(0, 700) || 'No arguments';
+}
+
+function requestAgentActionApproval(
+  name: string,
+  args: Record<string, unknown>,
+  reason: string,
+): Promise<boolean> {
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = (approved: boolean) => {
+      if (!settled) {
+        settled = true;
+        resolve(approved);
+      }
+    };
+    Alert.alert(
+      'Agent approval required',
+      `The agent wants to run: ${name}\n\n${reason}\n\nInputs:\n${formatApprovalArguments(args)}\n\nApprove this action once?`,
+      [
+        {text: 'Deny', style: 'cancel', onPress: () => finish(false)},
+        {text: 'Approve once', onPress: () => finish(true)},
+      ],
+      {cancelable: false, onDismiss: () => finish(false)},
+    );
+  });
+}
+
 // Helper function to prepare completion parameters using OpenAI-compatible
 // messages API. Creates the empty `assistant_turn` row up-front so the
 // active-vs-persisted predicate sees the right "last message" before the
@@ -898,6 +941,7 @@ export const useChatSession = (
         signal: lease.signal,
         actionPolicy: {
           autonomy: await getAgentAutonomy(),
+          requestApproval: requestAgentActionApproval,
           classifyTalent: name => {
             switch (name) {
               case 'web_search':
