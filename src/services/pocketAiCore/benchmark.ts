@@ -14,7 +14,8 @@ export type BenchmarkSummary = {
 };
 
 function median(values: number[]): number | null {
-  const valid = values.filter(value => Number.isFinite(value) && value >= 0)
+  const valid = values
+    .filter(value => Number.isFinite(value) && value >= 0)
     .sort((a, b) => a - b);
   if (valid.length === 0) {
     return null;
