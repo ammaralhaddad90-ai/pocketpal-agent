@@ -77,3 +77,16 @@ The profile must be calibrated using device measurements. Do not hard-code these
 ## Definition of done for milestone 1
 
 A user can load one documented small GGUF model, chat in airplane mode, cancel generation, and complete a repeatable benchmark without crashes on the target Android device. The release is not considered verified until a physical-device run is recorded.
+
+
+## Implementation status
+
+The first application-side implementation now includes:
+
+- `src/services/pocketAiCore/deviceProfile.ts`: conservative RAM-tier profile selection.
+- `src/services/pocketAiCore/benchmark.ts`: median-based benchmark summaries that preserve missing measurements as null.
+- `src/screens/SettingsScreen/DeviceOptimizationCard.tsx`: reads total physical memory and processor count through react-native-device-info, then lets the user apply the selected CPU-only profile.
+- Unit tests for profile boundaries, invalid hardware signals, benchmark medians, and missing data.
+- `.github/workflows/pocket-ai-core.yml`: targeted test, TypeScript, and ESLint checks for the development branch and relevant pull requests.
+
+These are software-level changes only. The profile is heuristic and does not establish that a particular GGUF model will fit. No physical-device run, APK build, or model download has been verified yet. The next engineering gate is a passing CI run, followed by an actual API 28 / ARM64 handset test before model selection is marked compatible.
