@@ -1,40 +1,75 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {Alert, Platform, View} from 'react-native';
+import DeviceInfo from 'react-native-device-info';
 import {Button, Card, Text} from 'react-native-paper';
 
 import {modelStore} from '../../store';
-
-const applyLowMemoryProfile = () => {
-  // Conservative CPU-only settings for older 4 GB Android devices.
-  // The active model must be reloaded before these settings take effect.
-  modelStore.setDevices(['CPU']);
-  modelStore.setNGPULayers(0);
-  modelStore.setFlashAttnType('off');
-  modelStore.setNContext(1024);
-  modelStore.setNBatch(128);
-  modelStore.setNUBatch(128);
-  modelStore.setNThreads(3);
-  modelStore.setSpeculativeEnabled(false);
-};
+import {resolvePocketAiDeviceProfile} from '../../services/pocketAiCore';
+import type {PocketAiDeviceProfile} from '../../services/pocketAiCore';
 
 export const DeviceOptimizationCard: React.FC = () => {
+  const [profile, setProfile] = useState<PocketAiDeviceProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    const detect = async () => {
+      try {
+        const [totalMemory, processors] = await Promise.all([
+          DeviceInfo.getTotalMemory(),
+          DeviceInfo.getNumberOfProcessors(),
+        ]);
+        if (mounted) {
+          setProfile(resolvePocketAiDeviceProfile(totalMemory, processors));
+        }
+      } catch (error) {
+        console.warn('Pocket AI Core: device capability detection failed', error);
+        if (mounted) {
+          // Fail closed to the most conservative profile.
+          setProfile(resolvePocketAiDeviceProfile(0, 1));
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+    detect();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   if (Platform.OS !== 'android') {
     return null;
   }
 
+  const applyLowMemoryProfile = () => {
+    const selected = profile ?? resolvePocketAiDeviceProfile(0, 1);
+    modelStore.setDevices(['CPU']);
+    modelStore.setNGPULayers(selected.gpuOffloadLayers);
+    modelStore.setFlashAttnType('off');
+    modelStore.setNContext(selected.contextTokens);
+    modelStore.setNBatch(selected.batchSize);
+    modelStore.setNUBatch(selected.batchSize);
+    modelStore.setNThreads(selected.cpuThreads);
+    modelStore.setSpeculativeEnabled(false);
+  };
+
   const confirmApply = () => {
     Alert.alert(
-      'Low-memory profile',
-      'Apply CPU-only settings for older Android devices with around 4 GB RAM? The active model must be reloaded. This profile favors stability over speed and long context.',
+      'Pocket AI Core device profile',
+      'Apply conservative CPU-only settings? The active model must be reloaded. This profile is a starting point, not a guarantee that every model fits in memory.',
       [
         {text: 'Cancel', style: 'cancel'},
-        {
-          text: 'Apply profile',
-          onPress: applyLowMemoryProfile,
-        },
+        {text: 'Apply profile', onPress: applyLowMemoryProfile},
       ],
     );
   };
+
+  const memoryGb = profile
+    ? (profile.totalMemoryBytes / 1024 ** 3).toFixed(1)
+    : null;
 
   return (
     <Card
@@ -42,24 +77,32 @@ export const DeviceOptimizationCard: React.FC = () => {
       style={{marginHorizontal: 16, marginVertical: 8}}
       testID="device-optimization-card">
       <Card.Title
-        title="Android low-memory profile"
-        subtitle="Designed for devices such as Huawei Y8s (around 4 GB RAM)"
+        title="Pocket AI Core · Device profile"
+        subtitle="Settings are selected from detected physical RAM and CPU count"
       />
       <Card.Content>
         <Text variant="bodyMedium">
-          Applies CPU-only inference, 1,024 context tokens, 128 batch and
-          physical batch sizes, three CPU threads, and disables speculative
-          decoding. Choose a small quantized model; this profile cannot make
-          oversized models fit in memory.
+          {loading
+            ? 'Detecting device capabilities…'
+            : profile
+              ? `Detected approximately ${memoryGb} GB RAM · ${profile.cpuThreads} inference threads · ${profile.contextTokens} context tokens.`
+              : 'Device capabilities unavailable. The safest profile will be used.'}
         </Text>
+        {profile ? (
+          <Text variant="bodySmall" style={{marginTop: 6, opacity: 0.75}}>
+            {profile.rationale} GPU offload remains disabled until separately validated.
+          </Text>
+        ) : null}
         <View style={{marginTop: 12}}>
-          <Button mode="contained" onPress={confirmApply}>
-            Apply low-memory profile
+          <Button
+            mode="contained"
+            onPress={confirmApply}
+            disabled={loading}>
+            Apply detected profile
           </Button>
         </View>
         <Text variant="labelSmall" style={{marginTop: 8, opacity: 0.7}}>
-          Model reload required. You can change these settings later in Model
-          Initialization Settings.
+          Reload the active model after applying. Performance and memory headroom must be benchmarked on the physical device.
         </Text>
       </Card.Content>
     </Card>
