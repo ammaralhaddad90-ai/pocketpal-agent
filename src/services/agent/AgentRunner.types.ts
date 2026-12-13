@@ -9,6 +9,7 @@ import type {
   CompletionResult,
 } from '../../utils/completionTypes';
 import type {TalentEngine} from '../talents/types';
+import type {AgentActionKind, AgentAutonomy} from './AgentPolicy';
 
 /**
  * Tokens streamed from the engine, projected into a step-shaped delta.
@@ -112,4 +113,18 @@ export interface AgentRunOptions {
   messageId: string;
   maxTurns?: number;
   signal?: AbortSignal;
+  /** Optional execution gate. When supplied, every talent is classified before its handler runs. */
+  actionPolicy?: {
+    autonomy: AgentAutonomy;
+    classifyTalent: (
+      name: string,
+      args: Record<string, unknown>,
+    ) => AgentActionKind;
+    /** Ask the user before executing an action that crosses the policy approval boundary. */
+    requestApproval?: (
+      name: string,
+      args: Record<string, unknown>,
+      reason: string,
+    ) => Promise<boolean>;
+  };
 }

@@ -2639,4 +2639,86 @@ describe('runAgent', () => {
       });
     });
   });
+  it.each([true, false])(
+    'requests approval before an external action (approved=%s)',
+    async approved => {
+      const engine = makeScriptedEngine({
+        scripts: [
+          {
+            tokens: [],
+            result: {
+              text: '',
+              content: '',
+              tool_calls: [
+                {
+                  id: 'external-1',
+                  type: 'function',
+                  function: {
+                    name: 'send_email',
+                    arguments: '{"to":"someone@example.com"}',
+                  },
+                },
+              ],
+            },
+          },
+          {
+            tokens: [],
+            result: {text: 'Handled.', content: 'Handled.'},
+          },
+        ],
+      });
+      const execute = jest.fn(
+        async () => ({type: 'text', summary: 'sent'}) as TalentResult,
+      );
+      const requestApproval = jest.fn(async () => approved);
+      const talent: TalentEngine = {
+        name: 'send_email',
+        execute,
+        toToolDefinition: () => ({
+          type: 'function',
+          function: {
+            name: 'send_email',
+            description: 'send email',
+            parameters: {},
+          },
+        }),
+      };
+
+      const events = await collect(
+        runAgent({
+          engine,
+          initialParams: baseParams,
+          allowedTalentNames: ['send_email'],
+          talentLookup: () => talent,
+          messageId: 'policy-msg',
+          triggerMarkers: [],
+          actionPolicy: {
+            autonomy: 'high',
+            classifyTalent: () => 'send_message',
+            requestApproval,
+          },
+        }),
+      );
+
+      expect(requestApproval).toHaveBeenCalledWith(
+        'send_email',
+        {to: 'someone@example.com'},
+        expect.any(String),
+      );
+      expect(execute).toHaveBeenCalledTimes(approved ? 1 : 0);
+      const outcome = events.find(e => e.type === 'tool_call_finished');
+      expect(outcome?.type).toBe('tool_call_finished');
+      if (outcome?.type === 'tool_call_finished') {
+        if (approved) {
+          expect(outcome.outcome.result.type).toBe('text');
+          expect(outcome.outcome.responseContent).toBe('sent');
+        } else {
+          expect(outcome.outcome.result.type).toBe('error');
+          expect(outcome.outcome.result.summary).toContain(
+            'User denied approval',
+          );
+        }
+      }
+    },
+  );
 });

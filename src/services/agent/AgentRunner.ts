@@ -14,6 +14,7 @@ import type {
   TokenDelta,
 } from './AgentRunner.types';
 import type {TalentResult} from '../talents/types';
+import {evaluateAgentAction} from './AgentPolicy';
 
 export const DEFAULT_MAX_TURNS = 5;
 
@@ -140,6 +141,7 @@ async function executeOne(
   allowedTalentNames: string[],
   talentLookup: (name: string) => ReturnType<AgentRunOptions['talentLookup']>,
   signal?: AbortSignal,
+  actionPolicy?: AgentRunOptions['actionPolicy'],
 ): Promise<AgentToolOutcome> {
   const fnName = call.function?.name ?? '';
   const callId = call.id;
@@ -178,6 +180,49 @@ async function executeOne(
       errorMessage: summary,
     };
     return {callId, toolName: fnName, result, responseContent: summary};
+  }
+
+  if (actionPolicy) {
+    const decision = evaluateAgentAction({
+      kind: actionPolicy.classifyTalent(fnName, parsedArgs),
+      autonomy: actionPolicy.autonomy,
+      target: fnName,
+    });
+    if (!decision.allowed) {
+      const summary = `Action blocked for ${fnName}: ${decision.reason}`;
+      const result: TalentResult = {
+        type: 'error',
+        summary,
+        errorMessage: 'approval_required',
+      };
+      return {callId, toolName: fnName, result, responseContent: summary};
+    }
+    if (decision.requiresApproval) {
+      let approved = false;
+      try {
+        approved = actionPolicy.requestApproval
+          ? await actionPolicy.requestApproval(
+              fnName,
+              parsedArgs,
+              decision.reason,
+            )
+          : false;
+      } catch {
+        approved = false;
+      }
+      if (signal?.aborted) {
+        return cancelledOutcome(call);
+      }
+      if (!approved) {
+        const summary = `User denied approval for ${fnName}; the action was not executed.`;
+        const result: TalentResult = {
+          type: 'error',
+          summary,
+          errorMessage: 'approval_denied',
+        };
+        return {callId, toolName: fnName, result, responseContent: summary};
+      }
+    }
   }
 
   try {
@@ -492,6 +537,7 @@ export async function* runAgent(
             allowedTalentNames,
             talentLookup,
             toolSignal,
+            options.actionPolicy,
           );
           next += 1;
           running += 1;

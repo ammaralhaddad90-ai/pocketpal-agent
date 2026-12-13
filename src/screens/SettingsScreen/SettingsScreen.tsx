@@ -49,6 +49,8 @@ import {
 import {AuthSheet} from '../../components/PalsHub';
 import {AccountCard} from './AccountCard';
 import {LocalApiServerCard} from './LocalApiServerCard';
+import {AgentAutonomyCard} from './AgentAutonomyCard';
+import {DeviceOptimizationCard} from './DeviceOptimizationCard';
 import {PurchasesCard} from './PurchasesCard';
 
 import {useTheme} from '../../hooks';
@@ -1688,6 +1690,10 @@ export const SettingsScreen: React.FC = observer(() => {
           <PurchasesCard onSignInPress={() => setShowAuthSheet(true)} />
 
           <AccountCard />
+
+          <AgentAutonomyCard />
+
+          <DeviceOptimizationCard />
 
           <LocalApiServerCard />
 
