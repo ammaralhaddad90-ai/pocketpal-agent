@@ -49,6 +49,7 @@ import {
 import {AuthSheet} from '../../components/PalsHub';
 import {AccountCard} from './AccountCard';
 import {LocalApiServerCard} from './LocalApiServerCard';
+import {HubCard} from './HubCard';
 import {AgentAutonomyCard} from './AgentAutonomyCard';
 import {DeviceOptimizationCard} from './DeviceOptimizationCard';
 import {PurchasesCard} from './PurchasesCard';
@@ -1692,6 +1693,7 @@ export const SettingsScreen: React.FC = observer(() => {
           <AccountCard />
 
           <AgentAutonomyCard />
+          <HubCard />
 
           <DeviceOptimizationCard />
 
