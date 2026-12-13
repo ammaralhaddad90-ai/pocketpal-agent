@@ -140,7 +140,10 @@ describe('PACT vocabulary audit', () => {
       // registerDefaultTalents internally.
       expect(talentRegistry.has('render_html')).toBe(false);
       const schemas = deriveToolSchemas();
-      expect(schemas).toHaveLength(5);
+      expect(schemas).toHaveLength(6);
+      expect(schemas.map(schema => schema.function.name)).toContain(
+        'security_tool_catalog',
+      );
       expect(talentRegistry.has('render_html')).toBe(true);
     });
   });
