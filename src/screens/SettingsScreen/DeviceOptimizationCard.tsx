@@ -15,12 +15,11 @@ export const DeviceOptimizationCard: React.FC = () => {
     let mounted = true;
     const detect = async () => {
       try {
-        const [totalMemory, processors] = await Promise.all([
-          DeviceInfo.getTotalMemory(),
-          DeviceInfo.getNumberOfProcessors(),
-        ]);
+        const totalMemory = await DeviceInfo.getTotalMemory();
         if (mounted) {
-          setProfile(resolvePocketAiDeviceProfile(totalMemory, processors));
+          // react-native-device-info does not expose a portable CPU-core count.
+          // Use one thread until a native, device-verified core-count source exists.
+          setProfile(resolvePocketAiDeviceProfile(totalMemory, 1));
         }
       } catch (error) {
         console.warn(
