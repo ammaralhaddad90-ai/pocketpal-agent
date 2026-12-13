@@ -23,7 +23,10 @@ export const DeviceOptimizationCard: React.FC = () => {
           setProfile(resolvePocketAiDeviceProfile(totalMemory, processors));
         }
       } catch (error) {
-        console.warn('Pocket AI Core: device capability detection failed', error);
+        console.warn(
+          'Pocket AI Core: device capability detection failed',
+          error,
+        );
         if (mounted) {
           // Fail closed to the most conservative profile.
           setProfile(resolvePocketAiDeviceProfile(0, 1));
@@ -90,19 +93,18 @@ export const DeviceOptimizationCard: React.FC = () => {
         </Text>
         {profile ? (
           <Text variant="bodySmall" style={{marginTop: 6, opacity: 0.75}}>
-            {profile.rationale} GPU offload remains disabled until separately validated.
+            {profile.rationale} GPU offload remains disabled until separately
+            validated.
           </Text>
         ) : null}
         <View style={{marginTop: 12}}>
-          <Button
-            mode="contained"
-            onPress={confirmApply}
-            disabled={loading}>
+          <Button mode="contained" onPress={confirmApply} disabled={loading}>
             Apply detected profile
           </Button>
         </View>
         <Text variant="labelSmall" style={{marginTop: 8, opacity: 0.7}}>
-          Reload the active model after applying. Performance and memory headroom must be benchmarked on the physical device.
+          Reload the active model after applying. Performance and memory headroom
+          must be benchmarked on the physical device.
         </Text>
       </Card.Content>
     </Card>
