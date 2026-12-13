@@ -188,14 +188,33 @@ async function executeOne(
       autonomy: actionPolicy.autonomy,
       target: fnName,
     });
-    if (!decision.allowed || decision.requiresApproval) {
-      const summary = `Approval required for ${fnName}: ${decision.reason}`;
+    if (!decision.allowed) {
+      const summary = `Action blocked for ${fnName}: ${decision.reason}`;
       const result: TalentResult = {
         type: 'error',
         summary,
         errorMessage: 'approval_required',
       };
       return {callId, toolName: fnName, result, responseContent: summary};
+    }
+    if (decision.requiresApproval) {
+      let approved = false;
+      try {
+        approved = actionPolicy.requestApproval
+          ? await actionPolicy.requestApproval(fnName, parsedArgs, decision.reason)
+          : false;
+      } catch {
+        approved = false;
+      }
+      if (!approved) {
+        const summary = `User denied approval for ${fnName}; the action was not executed.`;
+        const result: TalentResult = {
+          type: 'error',
+          summary,
+          errorMessage: 'approval_denied',
+        };
+        return {callId, toolName: fnName, result, responseContent: summary};
+      }
     }
   }
 
