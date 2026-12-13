@@ -6,9 +6,7 @@ import {
   getAgentAutonomy,
   setAgentAutonomy,
 } from '../../services/agent/AgentPreferences';
-import type {
-  AgentAutonomy,
-} from '../../services/agent/AgentPolicy';
+import type {AgentAutonomy} from '../../services/agent/AgentPolicy';
 
 const OPTIONS = [
   {value: 'high', label: 'High'},

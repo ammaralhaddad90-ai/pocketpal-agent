@@ -103,8 +103,8 @@ export const DeviceOptimizationCard: React.FC = () => {
           </Button>
         </View>
         <Text variant="labelSmall" style={{marginTop: 8, opacity: 0.7}}>
-          Reload the active model after applying. Performance and memory headroom
-          must be benchmarked on the physical device.
+          Reload the active model after applying. Performance and memory
+          headroom must be benchmarked on the physical device.
         </Text>
       </Card.Content>
     </Card>
