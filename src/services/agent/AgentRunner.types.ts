@@ -120,5 +120,11 @@ export interface AgentRunOptions {
       name: string,
       args: Record<string, unknown>,
     ) => AgentActionKind;
+    /** Ask the user before executing an action that crosses the policy approval boundary. */
+    requestApproval?: (
+      name: string,
+      args: Record<string, unknown>,
+      reason: string,
+    ) => Promise<boolean>;
   };
 }
