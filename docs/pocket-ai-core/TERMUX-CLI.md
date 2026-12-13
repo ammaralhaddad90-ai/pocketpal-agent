@@ -2,12 +2,12 @@
 
 This single-shot tool runs a local GGUF via llama.cpp’s `llama-completion`. It needs no account, API key, Node.js, or network access at inference time. It does not apply a chat template or install the Android app.
 
-1. Install Bash in Termux and get a compatible ARM64 `llama-completion` from [llama.cpp](https://github.com/ggml-org/llama.cpp/releases). Keep its bundled libraries next to it. Unpack binaries to Termux’s private home, not shared Android storage, and verify that the executable can run `--version` before continuing.
+1. Install Bash in Termux and get the official [llama.cpp b13171 Android ARM64 archive](https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-android-arm64.tar.gz) (not the Snapdragon or Ubuntu builds). This archive targets Android API 28 and includes a baseline ARMv8.0 CPU backend. Before extracting, verify its SHA-256: `805dbf9a1c6ad31f5bd074ec964f35fa180eabf68ab08b625819317829ceb1a7`. Keep its bundled libraries next to it. Unpack binaries to Termux’s private home, not shared Android storage, and verify that the executable can run `--version` before continuing.
 2. Put a trusted small local GGUF and `scripts/pocket-ai-cli.sh` in your Termux home. Do not copy the Linux x64 binary from CI to your phone.
 3. Run:
 
 ```bash
-export POCKET_LLAMA_COMPLETION="$HOME/llama/bin/llama-completion"
+export POCKET_LLAMA_COMPLETION="$HOME/llama-b13171/llama-completion"
 export LD_LIBRARY_PATH="$(dirname "$POCKET_LLAMA_COMPLETION")"
 bash pocket-ai-cli.sh "$HOME/model.gguf" 'Once upon a time'
 ```
