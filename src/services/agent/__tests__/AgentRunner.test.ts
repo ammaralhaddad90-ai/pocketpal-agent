@@ -2714,7 +2714,9 @@ describe('runAgent', () => {
           expect(outcome.outcome.responseContent).toBe('sent');
         } else {
           expect(outcome.outcome.result.type).toBe('error');
-          expect(outcome.outcome.result.summary).toContain('User denied approval');
+          expect(outcome.outcome.result.summary).toContain(
+            'User denied approval',
+          );
         }
       }
     },
