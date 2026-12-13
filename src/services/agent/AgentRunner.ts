@@ -201,7 +201,11 @@ async function executeOne(
       let approved = false;
       try {
         approved = actionPolicy.requestApproval
-          ? await actionPolicy.requestApproval(fnName, parsedArgs, decision.reason)
+          ? await actionPolicy.requestApproval(
+              fnName,
+              parsedArgs,
+              decision.reason,
+            )
           : false;
       } catch {
         approved = false;
