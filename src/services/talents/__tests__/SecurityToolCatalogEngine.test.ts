@@ -8,6 +8,8 @@ describe('SecurityToolCatalogEngine', () => {
     if (result.type === 'text') {
       expect(result.summary).toContain('Gitleaks');
       expect(result.summary).toContain('MobSF');
+      expect(result.summary).toContain('Slither');
+      expect(result.summary).toContain('Trident');
       expect(result.summary).toContain('does not run scans');
       expect(result.links).toContain(
         'https://github.com/projectdiscovery/nuclei',
@@ -22,6 +24,21 @@ describe('SecurityToolCatalogEngine', () => {
     if (result.type === 'text') {
       expect(result.summary).toContain('MobSF');
       expect(result.summary).not.toContain('Gitleaks');
+    }
+  });
+
+  it('supports EVM and Solana scanner categories', async () => {
+    const engine = new SecurityToolCatalogEngine();
+    const evm = await engine.execute({category: 'evm-contracts'});
+    const solana = await engine.execute({category: 'solana-programs'});
+    expect(evm.type).toBe('text');
+    expect(solana.type).toBe('text');
+    if (evm.type === 'text') {
+      expect(evm.summary).toContain('Slither');
+      expect(evm.summary).toContain('Foundry');
+    }
+    if (solana.type === 'text') {
+      expect(solana.summary).toContain('Trident');
     }
   });
 
