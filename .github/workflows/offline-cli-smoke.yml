@@ -1,0 +1,36 @@
+name: Offline Termux CLI smoke test
+on:
+  push:
+    branches: ['feature/offline-termux-cli']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate CLI arguments
+        run: |
+          bash -n scripts/pocket-ai-cli.sh
+          bash scripts/pocket-ai-cli.sh --help | grep -F 'Usage:'
+          if bash scripts/pocket-ai-cli.sh missing.gguf hello; then exit 1; fi
+      - name: Run real CPU inference on a tiny pinned fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz -o llama.tar.gz
+          printf '%s  %s\n' 9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b llama.tar.gz | sha256sum -c
+          tar -xf llama.tar.gz
+          runner=$(find "$RUNNER_TEMP" -type f -name llama-completion -print -quit)
+          test -x "$runner"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://huggingface.co/ggml-org/test-model-stories260K/resolve/479896ec924af6d40fd419ab8f4d1eb2101de00d/stories260K-f32.gguf -o stories.gguf
+          printf '%s  %s\n' 270cba1bd5109f42d03350f60406024560464db173c0e387d91f0426d3bd256d stories.gguf | sha256sum -c
+          export LD_LIBRARY_PATH="$(dirname "$runner")"
+          export POCKET_LLAMA_COMPLETION="$runner"
+          timeout 60 bash "$GITHUB_WORKSPACE/scripts/pocket-ai-cli.sh" stories.gguf 'Once upon a time' > generation.txt
+          grep -Eq '[[:alpha:]]{3}' generation.txt
