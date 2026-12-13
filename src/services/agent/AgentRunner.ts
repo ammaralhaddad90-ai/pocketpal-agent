@@ -206,6 +206,9 @@ async function executeOne(
       } catch {
         approved = false;
       }
+      if (signal?.aborted) {
+        return cancelledOutcome(call);
+      }
       if (!approved) {
         const summary = `User denied approval for ${fnName}; the action was not executed.`;
         const result: TalentResult = {
