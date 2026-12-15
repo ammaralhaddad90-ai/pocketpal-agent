@@ -1,0 +1,41 @@
+{
+  "id": "huawei-y8s-jkm-lx1",
+  "displayName": "Huawei Y8s",
+  "status": "unverified-device-profile",
+  "platform": {
+    "os": "Android",
+    "minimumApi": 28,
+    "projectMinimumApi": 24,
+    "abi": "arm64-v8a"
+  },
+  "hardware": {
+    "soc": "HiSilicon Kirin 710",
+    "cpuThreadsDefault": 3,
+    "gpu": "Mali-G51 MP4",
+    "gpuOffloadLayersDefault": 0
+  },
+  "memory": {
+    "physicalRamApproxGb": 4,
+    "contextTokensDefault": 1024,
+    "batchSizeDefault": 128,
+    "maxParallelInferenceRequests": 1
+  },
+  "inference": {
+    "runtime": "llama.rn",
+    "engine": "llama.cpp",
+    "format": "GGUF",
+    "backendDefault": "cpu",
+    "speculativeDecoding": false
+  },
+  "modelCandidate": {
+    "family": "Qwen3",
+    "parameters": "0.6B",
+    "quantization": "Q4_K_M",
+    "status": "candidate-requires-provenance-and-device-validation"
+  },
+  "safety": {
+    "releaseEligible": false,
+    "requiresPhysicalDeviceBenchmark": true,
+    "networkRequiredForCoreInference": false
+  }
+}

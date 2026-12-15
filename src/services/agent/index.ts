@@ -10,3 +10,10 @@ export {agentStateReducer} from './agentStateReducer';
 export {runAgent, DEFAULT_MAX_TURNS} from './AgentRunner';
 export {createTriggerMarkerCache} from './triggerMarkers';
 export type {TriggerMarkerCache} from './triggerMarkers';
+export {evaluateAgentAction} from './AgentPolicy';
+export type {
+  AgentActionKind,
+  AgentActionDecision,
+  AgentActionRequest,
+  AgentAutonomy,
+} from './AgentPolicy';

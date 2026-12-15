@@ -3,6 +3,7 @@
 
     <!-- Allow app to check if any other app can handle URLs -->
     <queries>
+        <package android:name="org.torproject.android" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

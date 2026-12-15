@@ -127,6 +127,18 @@
     "importButton": "Import",
     "importSuccess": "Successfully imported {{count}} chat session(s).",
     "importError": "Failed to import chat sessions. Please check the file format.",
+    "orbot": {
+      "title": "Tor with Orbot",
+      "description": "In Orbot, select PocketPal in VPN mode and connect. Check Tor sends a request to check.torproject.org, which can see your IP address if Tor is off. PocketPal does not block direct connections.",
+      "check": "Check Tor",
+      "confirmed": "This check went through Tor. Other connections may use a different route.",
+      "direct": "The Tor Project did not recognize this request as coming through Tor. Check your Orbot settings.",
+      "unknown": "Could not verify Tor. Your connection status is unknown.",
+      "open": "Open Orbot",
+      "missing": "Orbot is unavailable. Visit the official site to install it.",
+      "download": "Get Orbot",
+      "error": "Could not open Orbot. Try opening it from your home screen or visit https://orbot.app/."
+    },
     "internetSearch": {
       "title": "Internet Search",
       "description": "Let Pals search the web with their own tools. Bring your own API key — PocketPal never holds your keys or routes your queries.",

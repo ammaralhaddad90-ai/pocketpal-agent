@@ -1,0 +1,38 @@
+name: Pocket AI Core checks
+
+on:
+  push:
+    branches:
+      - feature/agentic-foundation
+    paths:
+      - 'src/services/pocketAiCore/**'
+      - 'src/screens/SettingsScreen/DeviceOptimizationCard.tsx'
+      - '.github/workflows/pocket-ai-core.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/services/pocketAiCore/**'
+      - 'src/screens/SettingsScreen/DeviceOptimizationCard.tsx'
+      - '.github/workflows/pocket-ai-core.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pocket-ai-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.21.0'
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: Run Pocket AI Core unit tests
+        run: yarn jest src/services/pocketAiCore --runInBand --coverage=false
+      - name: TypeScript validation
+        run: yarn typecheck
+      - name: Lint Pocket AI Core files
+        run: yarn eslint src/services/pocketAiCore src/screens/SettingsScreen/DeviceOptimizationCard.tsx
