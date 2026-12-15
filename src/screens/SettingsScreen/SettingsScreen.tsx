@@ -1772,6 +1772,18 @@ export const SettingsScreen: React.FC = observer(() => {
 
           <AgentAutonomyCard />
           <HubCard />
+          <Button
+            mode="outlined"
+            testID="open-security-review"
+            onPress={() => {
+              Linking.openURL(
+                'https://pocketpal-review-7d82.dappledhobby512.chatgpt.site',
+              ).catch(() =>
+                Alert.alert('Security review', 'Could not open the browser.'),
+              );
+            }}>
+            Open security review in browser
+          </Button>
 
           <DeviceOptimizationCard />
 
