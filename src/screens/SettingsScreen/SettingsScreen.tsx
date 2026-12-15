@@ -8,6 +8,7 @@ import {
   type TextInputInstance,
   Alert,
   Linking,
+  NativeModules,
   TouchableOpacity,
 } from 'react-native';
 
@@ -106,6 +107,27 @@ const languageName = (code: string): string =>
 
 export const SettingsScreen: React.FC = observer(() => {
   const l10n = useContext(L10nContext);
+
+  const openOrbot = async () => {
+    const labels = l10n.settings.orbot;
+    const showError = () => Alert.alert(labels.title, labels.error);
+    try {
+      if (await NativeModules.OrbotLauncher.open()) {
+        return;
+      }
+      Alert.alert(labels.title, labels.missing, [
+        {text: l10n.common.cancel, style: 'cancel'},
+        {
+          text: labels.download,
+          onPress: () => {
+            Linking.openURL('https://orbot.app/').catch(showError);
+          },
+        },
+      ]);
+    } catch {
+      showError();
+    }
+  };
   const theme = useTheme();
   const styles = createStyles(theme);
   const isFocused = useIsFocused();
@@ -1369,6 +1391,26 @@ export const SettingsScreen: React.FC = observer(() => {
               </View>
             </Card.Content>
           </Card>
+
+          {Platform.OS === 'android' && (
+            <Card elevation={0} style={styles.card} testID="orbot-card">
+              <Card.Title title={l10n.settings.orbot.title} />
+              <Card.Content>
+                <View style={styles.settingItemContainer}>
+                  <Text variant="labelSmall" style={styles.textDescription}>
+                    {l10n.settings.orbot.description}
+                  </Text>
+                  <Button
+                    mode="outlined"
+                    testID="open-orbot"
+                    onPress={openOrbot}
+                    style={styles.menuButton}>
+                    {l10n.settings.orbot.open}
+                  </Button>
+                </View>
+              </Card.Content>
+            </Card>
+          )}
 
           {/* Internet Search */}
           <Card elevation={0} style={styles.card} testID="internet-search-card">
